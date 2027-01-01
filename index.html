@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>World’s Best Pokémon Score Chart</title>
+<meta name="claude:search" content="Olympiad Math Princes and Princesses: a colourful score chart with cute Pokémon characters. Add or delete Pokémon players, type their names and total scores.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;min-height:100vh;font-family:Fredoka,sans-serif;font-weight:700;color:#232a63;background:linear-gradient(135deg,#ff8fc4,#ffc56b,#fff27a,#8ff0a8,#7fd4ff,#c29bff);padding:16px;box-sizing:border-box}
+h1{margin:0 auto 14px;max-width:900px;text-align:center;color:#fff;font-size:clamp(28px,5vw,56px);padding:14px;border:6px solid #fff;border-radius:50px;background:linear-gradient(90deg,#ff3b30,#ff9500,#ffcc00,#4cd964,#5ac8fa,#5856d6)}
+.bar{display:flex;justify-content:center;gap:12px;margin-bottom:16px}
+button{font:inherit;border:4px solid #fff;border-radius:40px;padding:10px 22px;min-height:44px;cursor:pointer;color:#fff;box-shadow:0 5px 0 #0003}
+button:active{transform:translateY(4px);box-shadow:none}
+.add{background:#178a3a;font-size:24px}.del{background:#d11f35;font-size:18px}.undo{background:#232a63}
+#list{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:10px;overflow-x:auto;padding-bottom:10px}
+.pts{display:flex;flex-direction:column;gap:5px}.pts button{display:flex;justify-content:space-between;gap:4px;min-height:36px;padding:2px 10px;border-width:3px;font-size:clamp(13px,1.45vw,18px);box-shadow:0 3px 0 #0003;white-space:nowrap}
+.pts button:nth-child(1){background:#c2185b}.pts button:nth-child(2){background:#a34700}.pts button:nth-child(3){background:#137a37}.pts button:nth-child(4){background:#1268b0}.pts button:nth-child(5){background:#c62828}
+body{padding:8px}h1{margin-bottom:8px;padding:4px 14px;font-size:clamp(22px,3.4vw,38px);border-width:4px}.bar{margin-bottom:8px}.add{font-size:18px}.bar button{padding:4px 18px}
+#list{gap:8px;grid-auto-columns:minmax(128px,1fr)}.card{gap:5px;padding:7px;border-width:4px;border-radius:20px;min-width:0}svg{height:clamp(60px,14vh,130px)}input{font-size:19px;padding:2px;border-width:3px}.score{font-size:34px}label{font-size:14px}.del{font-size:14px;min-height:34px;padding:2px}
+.card{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:26px;border:6px solid #fff;box-shadow:0 6px 0 #0002}
+svg{width:100%;max-height:180px}
+input{font:inherit;width:100%;box-sizing:border-box;text-align:center;border:4px dashed #7a3fd0;border-radius:18px;background:#fff;color:#232a63;padding:8px;font-size:24px}
+.score{font-size:52px}
+label{text-align:center}
+html,body{height:100%;overflow:hidden}body{min-height:0;padding:0;position:relative}
+#fit{position:absolute;top:0;left:0;transform-origin:0 0;padding:8px;box-sizing:border-box}
+h1{font-size:30px;max-width:none}#list{overflow:visible;padding-bottom:8px;grid-auto-columns:minmax(0,1fr)}
+svg{height:90px}.pts button{font-size:16px;min-height:34px}
+svg{height:76px}h1{font-size:26px;margin-bottom:6px}.card{gap:4px}
+.score{font-size:72px;line-height:1.1;padding:4px 0;border-width:5px}label{font-size:18px}
+.pts{display:grid;grid-template-columns:1fr 1fr;gap:5px}.pts button{flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:44px;padding:2px;font-size:15px;line-height:1.15;border-radius:16px}.pts button:nth-child(5){grid-column:1/-1}
+#pick{position:fixed;inset:0;z-index:5;background:#232a63f2;padding:8px;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:auto repeat(5,minmax(0,1fr)) auto;gap:4px}
+#pick span{font-size:10px}
+#pick h2{grid-column:1/-1;margin:0;color:#fff;text-align:center;font-size:22px}#pick button{color:#232a63;border-radius:20px;padding:4px;display:flex;flex-direction:column;align-items:center;min-height:0;overflow:hidden}#pick button svg{flex:1;min-height:0;height:100%}#pick button:disabled{opacity:.35}#pick .close{grid-column:1/-1;background:#d11f35;color:#fff;display:block;min-height:40px}
+svg{cursor:pointer}
+.card{position:relative}.card .del{position:absolute;top:2px;right:2px;width:34px;height:34px;min-height:0;padding:0;border-width:3px;border-radius:50%;font-size:14px}
+.card input.score{height:140px}
+#fit{z-index:1}.sky{position:fixed;pointer-events:none;z-index:0;animation:bob 5s ease-in-out infinite alternate}.pop{position:fixed;pointer-events:none;z-index:4;font-size:30px;animation:pop .9s ease-out forwards}
+@keyframes bob{to{transform:translateY(-22px) rotate(8deg)}}@keyframes pop{to{transform:translate(var(--x),var(--y)) scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sky,.pop{animation:none}.pop{display:none}}
+.sky.mini svg{width:66px;height:58px}
+h1{position:relative;min-height:56px;display:flex;align-items:center;justify-content:center}h1 .buddies{position:absolute;top:2px;display:flex}h1 .buddies svg{width:54px;height:48px}
+.pts::before,.pts::after{grid-column:1/-1;text-align:center;font-size:14px;letter-spacing:3px}.pts::before{content:'⚡⭐🔮⭐⚡'}.pts::after{content:'🍒✨🍙✨🍒'}
+.pts button{position:relative}.pts button::before,.pts button::after{position:absolute;font-size:12px;top:-4px;pointer-events:none}.pts button::before{left:-2px}.pts button::after{right:-2px}
+.pts button:nth-child(1)::before{content:'⏰'}.pts button:nth-child(2)::before{content:'📚'}.pts button:nth-child(3)::before{content:'🙋'}.pts button:nth-child(4)::before{content:'✅'}.pts button:nth-child(5)::before{content:'🧧'}.pts button::after{content:'✨'}
+.card::before{content:'⚡';position:absolute;top:2px;left:4px;font-size:18px}.card::after{content:'🌟 ❤️ ⚡ 💙 🌟';text-align:center;font-size:12px;white-space:nowrap}
+.card label::before{content:'👑 '}.card label::after{content:' 👑'}label{font-size:15px;white-space:nowrap}
+.card input.score{background:radial-gradient(circle at 12px 14px,#ffb3d4 5px,transparent 6px),radial-gradient(circle at calc(100% - 12px) 14px,#a8dcff 5px,transparent 6px),radial-gradient(circle at 12px calc(100% - 14px),#ffe066 5px,transparent 6px),radial-gradient(circle at calc(100% - 12px) calc(100% - 14px),#aaeeb8 5px,transparent 6px),#fff}
+.card label{display:flex;flex-direction:column;align-items:stretch;flex:none}.card label::before{content:none}.card label::after{content:none}
+.card input.score{display:block;flex:none;width:100%;height:150px;min-height:150px;background:#fff;border:6px solid #7a3fd0;border-radius:18px;color:#232a63;opacity:1;visibility:visible}
+.sky.mini svg{width:100%;height:auto}.mate{position:absolute;top:48px;width:40px;pointer-events:none}.mate svg{width:40px;height:34px}
+.bar{align-items:center;min-height:52px}.bar .friends{flex:1;display:flex;justify-content:space-evenly;align-items:center;pointer-events:none}.bar .friends svg{width:56px;height:48px}
+@keyframes rise{to{transform:translateY(-115vh) rotate(20deg)}}
+.card.lead{border-color:#ffd23f;box-shadow:0 0 0 4px #ff9a3d,0 0 26px 8px #ffe45c}.card.lead::before{content:'🏆';font-size:28px}
+#best{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#232a63ee;color:#ffe45c;text-align:center;font-size:clamp(32px,7vw,76px);cursor:pointer}#best svg{width:min(60vw,320px);height:auto}
+body{background:linear-gradient(120deg,#ff5fae,#ffb03a,#ffee4d,#4fe08a,#43c6ff,#a77bff,#ff5fae);background-size:300% 300%;animation:flow 14s ease infinite}
+h1{background:linear-gradient(90deg,#ff2d87,#ff8a00,#14a44d,#0a7cd6,#8b3dff,#ff2d87);background-size:200% 100%;animation:flow 6s linear infinite alternate;text-shadow:0 3px 0 #232a63,0 0 10px #232a63;border-color:#ffe45c}
+@keyframes flow{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+@media (prefers-reduced-motion:reduce){body,h1{animation:none}}
+.card svg{height:104px;filter:drop-shadow(0 5px 4px #0003)}
+.card{border-radius:34px;background-blend-mode:normal;box-shadow:0 10px 18px #4b2a7a55,inset 0 0 0 4px #fff}
+.card input[aria-label="Name"]{border:4px solid #fff;background:linear-gradient(90deg,#ffe3f1,#fff6c9,#dff6ff);border-radius:40px;box-shadow:0 3px 8px #0002}
+.pts button{background-image:linear-gradient(#ffffff55,#ffffff00 55%);border-color:#fff}
+.card[data-medal]::before,.card.lead[data-medal]::before{content:attr(data-medal);font-size:28px}
+.goal{position:relative;height:22px;flex:none;border:3px solid #fff;border-radius:20px;background:#d9d3ee;overflow:hidden;text-align:center;font-size:13px;line-height:22px}.goal i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ff8fc4,#ffd93d,#7ed957,#6fc8ff);transition:width .5s}.goal b{position:relative}
+.card>svg{animation:wiggle 2.4s ease-in-out infinite;transform-origin:50% 100%}.card:nth-child(even)>svg{animation-delay:-1.2s}
+@keyframes wiggle{0%,100%{transform:rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg) scale(1.04)}}
+.card::after{content:'⚡ ❤️ 🍭 ❤️ ⚡';font-size:14px}
+.card input[aria-label="Name"]{color:#b0196a}.bar button,.del{background-image:linear-gradient(#ffffff66,#ffffff00 60%)}
+@media (prefers-reduced-motion:reduce){.card>svg{animation:none}}
+.pts button::before,.pts button::after{content:none!important}h1 .buddies svg{width:42px;height:38px}h1 .buddies{top:8px}
+.card label{white-space:nowrap;font-size:13px}
+.card svg{height:128px}h1{box-shadow:0 8px 18px #4b2a7a66}
+.card input[aria-label="Name"]{font-size:24px}
+.pts button{font-size:17px;min-height:48px}
+#pick{background:linear-gradient(135deg,#ffe3f1,#fff6c9,#dff6ff)}#pick h2{color:#7a1f8a}#pick em{color:#232a63}
+.namerow{display:flex;gap:4px;align-items:center}.namerow input{flex:1;min-width:0}.namerow .clr{flex:none;width:36px;height:36px;padding:0;border-width:3px;border-radius:50%;background:#d6246e;font-size:16px}
+.bar .wand{background:#ffd93d;color:#232a63;padding:2px 14px;font-size:24px}
+.pop{font-size:42px}.bar .wand{background:linear-gradient(90deg,#ffd93d,#ff9ecb,#c9a7ff)}
+h1::before,h1::after{content:'⚡';position:absolute;top:-6px;font-size:34px}h1::before{left:-4px}h1::after{right:-4px}
+.card{background-image:radial-gradient(#ffffffaa 6px,transparent 7px)!important;background-size:34px 34px!important}
+.namerow input{border-color:#ff9ecb!important}
+.bar .friends{min-width:0}.bar .friends svg{flex:1;min-width:0}.card{transition:transform .12s}
+#party{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#party>div{font-size:clamp(34px,7vw,80px);color:#fff;text-shadow:0 0 8px #7a1f8a,0 5px 0 #d6246e;text-align:center}
+.parade{position:absolute;left:-180px;animation:fly 3.2s linear forwards}.parade svg{width:160px;height:140px}
+@keyframes fly{25%{transform:translate(30vw,-30px) rotate(12deg)}50%{transform:translate(58vw,25px) rotate(-12deg)}100%{transform:translate(calc(100vw + 360px),0)}}
+@media (prefers-reduced-motion:reduce){.parade{display:none}}
+.bar{gap:8px}.bar button{width:auto!important;height:44px!important;padding:0 10px!important;font-size:15px!important;white-space:nowrap;flex:none}
+body.night{background:linear-gradient(160deg,#0b1040,#3b1a78,#14306b,#0b1040);background-size:300% 300%}body.night .card{box-shadow:0 0 24px 6px #c9a7ff}
+.snow{position:fixed;top:-40px;z-index:2;pointer-events:none;animation:snow 5s linear forwards}@keyframes snow{to{transform:translate(40px,110vh) rotate(260deg)}}
+.bubble{position:fixed;top:100%;z-index:2;pointer-events:none;display:flex;align-items:center;justify-content:center;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 30% 30%,#ffffffee,#bfe6ff55 60%,#ffb3e677);animation:float 6s linear forwards}.bubble svg{width:80%;height:80%}
+@keyframes float{50%{transform:translate(30px,-60vh)}to{transform:translate(-20px,-135vh)}}
+.bar{flex-wrap:wrap}.tabs button{font-size:18px}
+#fact{text-align:center;font-size:22px;background:#fff;border:4px solid #7a3fd0;border-radius:24px;padding:8px}
+#ask{position:fixed;inset:0;z-index:50;background:#232a63cc;display:grid;place-items:center;padding:16px}#ask>div{background:#fff;border-radius:26px;padding:20px;max-width:420px;text-align:center;font-size:22px}#ask button{margin:8px}
+#ask input{display:block;width:100%;margin:8px 0;font-size:20px;padding:8px;box-sizing:border-box}#ask input[hidden],#ask button[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="fit">
+<h1>✦ Olympiad Math Princes and Princesses ✦</h1>
+<div class="bar"><button class="add" id="add">＋ Add a student</button><button class="undo" id="undo" hidden>↶ Bring it back</button></div>
+<div id="list"></div>
+</div>
+<script>
+const colors=['#ffe246','#ff763b','#49d070','#52b3ff','#e0a562','#ff8cc5','#ffe687','#719aff','#ff7a91','#fec243','#46cbff','#a182ff','#7ed957','#ff6b6b','#3bd19e','#65a7ff','#f280ff','#e1bd32','#77bf8e','#4ac0ff','#ffaa85','#7be5db','#e293a0','#ad76d8','#8fa3b8','#ff9a3d','#5fd068','#f7cfe8','#a8744f','#5a6fbf'];
+for(let i=0;i<270;i++){const h=(i*137+15)%360,l=i%2?.74:.62,a=.7*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};colors.push('#'+f(0)+f(8)+f(4))}
+const bgs=colors.map(c=>c+'66');
+
+const names=[
+  'Pikachu','Charmander','Bulbasaur','Squirtle','Eevee','Jigglypuff','Togepi','Snorlax','Mew','Psyduck',
+  'Piplup','Chikorita','Cyndaquil','Totodile','Meowth','Gengar','Dragonite','Lapras','Lucario','Sylveon',
+  'Umbreon','Espeon','Jolteon','Flareon','Vaporeon','Leafeon','Glaceon','Pichu','Clefairy','Vulpix',
+  'Growlithe','Cubone','Mudkip','Torchic','Treecko','Rowlet','Litten','Popplio','Sobble','Scorbunny',
+  'Grookey','Teddiursa','Phanpy','Axew','Togedemaru','Mimikyu','Ditto','Sandshrew','Oddish','Poliwag',
+  'Abra','Machop','Geodude','Gastly','Chansey','Horsea','Staryu','Scyther','Mewtwo','Celebi',
+  'Jirachi','Victini','Shaymin','Marill','Azurill','Wobbuffet','Shinx','Bidoof','Buizel','Drifloon',
+  'Buneary','Riolu','Snivy','Tepig','Oshawott','Zorua','Chespin','Fennekin','Froakie','Fletchling',
+  'Pancham','Sylveon','Goomy','Rockruff','Stufful','Mareanie','Scorbunny','Sobble','Wooloo','Yamper',
+  'Snom','Morpeko','Tinkatink','Pawmi','Fidough','Smoliv','Lechonk','Clodsire','Sprigatito','Fuecoco',
+  'Quaxly','Greavard','Bellsprout','Diglett','Psyduck','Arcanine','Tentacool','Ponyta','Slowpoke','Magnemite',
+  'Farfetchd','Doduo','Seel','Grimer','Shellder','Onix','Drowzee','Krabby','Exeggcute','Hitmonlee',
+  'Hitmonchan','Lickitung','Koffing','Rhyhorn','Tangela','Kangaskhan','Goldeen','MrMime','Electabuzz','Magmar',
+  'Pinsir','Tauros','Magikarp','Gyarados','Ditto','Omanyte','Kabuto','Aerodactyl','Articuno','Zapdos',
+  'Moltres','Dratini','Dragonair','Tyranitar','Lugia','HoOh','Gardevoir','Flygon','Milotic','Absol',
+  'Rayquaza','Luxray','Garchomp','Gallade','Arceus','Zoroark','Greninja','Talonflame','Aegislash','Noivern',
+  'Decidueye','Incineroar','Primarina','Lycanroc','Mimikyu','Melmetal','Corviknight','Dragapult','Zacian','Zamazenta',
+  'Regieleki','Koraidon','Miraidon','Ogerpon','Terapagos','Raichu','Ninetales','Arbok','Sandslash','Nidoking',
+  'Nidoqueen','Wigglytuff','Vileplume','Parasect','Venomoth','Dugtrio','Persian','Golduck','Primeape','Poliwrath',
+  'Alakazam','Machamp','Victreebel','Tentacruel','Golem','Rapidash','Slowbro','Magneton','Dewgong','Muk'
+];
+
+let pets=['Pikachu','Charmander','Bulbasaur','Squirtle','Eevee'].map((n,i)=>({n,s:i,c:i,v:''})),count=5,gone=null;
+let classes=null,cur=0;
+try{const d=JSON.parse(localStorage.getItem('chart'));if(d&&Array.isArray(d.classes)&&d.classes.length){classes=d.classes;cur=classes[d.cur]?d.cur:0;pets=classes[cur].pets;count=classes[cur].count}else if(d&&Array.isArray(d.pets)){pets=d.pets;count=d.count}}catch(e){}
+classes=classes||[{name:'三年级',pets,count}];
+const list=document.getElementById('list'),undo=document.getElementById('undo');
+
+function save(){classes[cur].pets=pets;classes[cur].count=count;try{localStorage.setItem('chart',JSON.stringify({classes,cur}))}catch(e){}cloudPush()}
+
+function art(p){return art2(p)}
+
+function art2(p){
+const k=p.s%20,c=colors[p.c%colors.length],L='stroke="#2b2350" stroke-width="4" stroke-linejoin="round"';
+const fillGrad=`url(#pkGrad${p.s})`;
+
+const pokemonSVGs=[
+// 0: Pikachu
+`<g>
+  <path d="M50 40 Q25 5 35 25 Q45 45 70 50 Z" fill="#ffe246" ${L}/>
+  <path d="M25 5 Q27 12 35 25 Z" fill="#2b2350"/>
+  <path d="M150 40 Q175 5 165 25 Q155 45 130 50 Z" fill="#ffe246" ${L}/>
+  <path d="M175 5 Q173 12 165 25 Z" fill="#2b2350"/>
+  <circle cx="100" cy="100" r="48" fill="#ffe246" ${L}/>
+  <ellipse cx="65" cy="115" rx="11" ry="8" fill="#ff4040"/>
+  <ellipse cx="135" cy="115" rx="11" ry="8" fill="#ff4040"/>
+  <circle cx="75" cy="95" r="7" fill="#2b2350"/>
+  <circle cx="77" cy="92" r="3" fill="#fff"/>
+  <circle cx="125" cy="95" r="7" fill="#2b2350"/>
+  <circle cx="123" cy="92" r="3" fill="#fff"/>
+  <path d="M96 102 L104 102 L100 105 Z" fill="#2b2350"/>
+  <path d="M90 110 Q95 116 100 110 Q105 116 110 110" fill="none" stroke="#2b2350" stroke-width="4" stroke-linecap="round"/>
+</g>`,
+// 1: Charmander
+`<g>
+  <path d="M45 45 Q35 75 50 120" fill="none" stroke="#ff763b" stroke-width="12" stroke-linecap="round"/>
+  <path d="M165 140 Q190 120 180 90 Q170 65 155 85" fill="none" stroke="#ff763b" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="175" cy="80" r="14" fill="#ffb700"/>
+  <circle cx="175" cy="80" r="8" fill="#ff3300"/>
+  <circle cx="100" cy="95" r="46" fill="#ff763b" ${L}/>
+  <ellipse cx="100" cy="110" rx="30" ry="25" fill="#ffe194" ${L}/>
+  <ellipse cx="78" cy="88" rx="8" ry="12" fill="#2b2350"/>
+  <circle cx="76" cy="84" r="3" fill="#fff"/>
+  <ellipse cx="122" cy="88" rx="8" ry="12" fill="#2b2350"/>
+  <circle cx="120" cy="84" r="3" fill="#fff"/>
+  <path d="M92 103 Q100 112 108 103" fill="none" stroke="#2b2350" stroke-width="4" stroke-linecap="round"/>
+</g>`,
+// 2: Bulbasaur
+`<g>
+  <path d="M100 50 C60 20 60 85 100 90 C140 85 140 20 100 50 Z" fill="#3fa368" ${L}/>
+  <circle cx="100" cy="100" r="45" fill="#52cbb5" ${L}/>
+  <path d="M70 65 L60 40 L85 55 Z" fill="#52cbb5" ${L}/>
+  <path d="M130 65 L140 40 L115 55 Z" fill="#52cbb5" ${L}/>
+  <ellipse cx="74" cy="92" rx="9" ry="11" fill="#c62828"/>
+  <ellipse cx="73" cy="88" rx="3" ry="5" fill="#fff"/>
+  <ellipse cx="126" cy="92" rx="9" ry="11" fill="#c62828"/>
+  <ellipse cx="125" cy="88" rx="3" ry="5" fill="#fff"/>
+  <path d="M92 105 Q100 115 108 105" fill="none" stroke="#2b2350" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="68" cy="120" r="6" fill="#2b6b5d"/>
+  <circle cx="125" cy="118" r="5" fill="#2b6b5d"/>
+</g>`,
+// 3: Squirtle
+`<g>
+  <path d="M140 120 C165 140 180 110 155 95 C145 90 140 110 140 120 Z" fill="#a4dff5" ${L}/>
+  <circle cx="100" cy="95" r="45" fill="#88daeb" ${L}/>
+  <path d="M68 62 L60 45 L82 58 Z" fill="#88daeb" ${L}/>
+  <path d="M132 62 L140 45 L118 58 Z" fill="#88daeb" ${L}/>
+  <ellipse cx="76" cy="88" rx="8" ry="12" fill="#8a2e1d"/>
+  <circle cx="74" cy="84" r="3" fill="#fff"/>
+  <ellipse cx="124" cy="88" rx="8" ry="12" fill="#8a2e1d"/>
+  <circle cx="122" cy="84" r="3" fill="#fff"/>
+  <path d="M90 104 Q100 112 110 104" fill="none" stroke="#2b2350" stroke-width="4" stroke-linecap="round"/>
+</g>`,
+// 4: Eevee
+`<g>
+  <ellipse cx="65" cy="45" rx="14" ry="36" transform="rotate(-30 65 45)" fill="#b87333" ${L}/>
+  <ellipse cx="135" cy="45" rx="14" ry="36" transform="rotate(30 135 45)" fill="#b87333" ${L}/>
+  <ellipse cx="65" cy="45" rx="7" ry="24" transform="rotate(-30 65 45)" fill="#5c2e16"/>
+  <ellipse cx="135" cy="45" rx="7" ry="24" transform="rotate(30 135 45)" fill="#5c2e16"/>
+  <circle cx="100" cy="95" r="40" fill="#b87333" ${L}/>
+  <path d="M60 115 C55 135 145 135 140 115 C130 100 70 100 60 115 Z" fill="#f5eedc" ${L}/>
+  <ellipse cx="76" cy="92" rx="8" ry="12" fill="#3a1e05"/>
+  <circle cx="74" cy="86" r="3" fill="#fff"/>
+  <ellipse cx="124" cy="92" rx="8" ry="12" fill="#3a1e05"/>
+  <circle cx="122" cy="86" r="3" fill="#fff"/>
+  <polygon points="97,100 103,100 100,103" fill="#2b2350"/>
+  <path d="M92 105 Q100 112 108 105" fill="none" stroke="#2b2350" stroke-width="3" stroke-linecap="round"/>
+</g>`,
+// 5: Jigglypuff
+`<g>
+  <circle cx="100" cy="96" r="46" fill="#ffb4d2" ${L}/>
+  <path d="M65 58 L52 35 L80 48 Z" fill="#ffb4d2" ${L}/>
+  <path d="M63 54 L56 39 L74 47 Z" fill="#88425d"/>
+  <path d="M135 58 L148 35 L120 48 Z" fill="#ffb4d2" ${L}/>
+  <path d="M137 54 L144 39 L126 47 Z" fill="#88425d"/>
+  <path d="M92 52 C75 52 82 72 100 68 C115 65 105 52 92 52 Z" fill="#ffb4d2" ${L}/>
+  <circle cx="74" cy="92" r="14" fill="#3399cc" ${L}/>
+  <circle cx="74" cy="92" r="8" fill="#33ffcc"/>
+  <circle cx="71" cy="87" r="4" fill="#fff"/>
+  <circle cx="126" cy="92" r="14" fill="#3399cc" ${L}/>
+  <circle cx="126" cy="92" r="8" fill="#33ffcc"/>
+  <circle cx="123" cy="87" r="4" fill="#fff"/>
+  <path d="M95 104 Q100 110 105 104" fill="none" stroke="#2b2350" stroke-width="4" stroke-linecap="round"/>
+</g>`,
+// 6: Togepi
+`<g>
+  <ellipse cx="100" cy="102" rx="42" ry="46" fill="#fffaf0" ${L}/>
+  <polygon points="92,58 100,42 108,58" fill="#fffaf0" ${L}/>
+  <polygon points="72,66 75,50 85,62" fill="#fffaf0" ${L}/>
+  <polygon points="128,66 125,50 115,62" fill="#fffaf0" ${L}/>
+  <circle cx="82" cy="80" r="5" fill="#2b2350"/>
+  <circle cx="118" cy="80" r="5" fill="#2b2350"/>
+  <path d="M94 86 Q100 92 106 86" fill="none" stroke="#2b2350" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="74,105 84,115 74,122" fill="#e63946"/>
+  <polygon points="126,105 116,115 126,122" fill="#1d3557"/>
+  <polygon points="94,115 106,115 100,126" fill="#e63946"/>
+  <polygon points="100,95 108,102 92,102" fill="#1d3557"/>
+</g>`,
+// 7: Snorlax
+`<g>
+  <circle cx="100" cy="96" r="48" fill="#2e5466" ${L}/>
+  <polygon points="62,56 55,38 74,50" fill="#2e5466" ${L}/>
+  <polygon points="138,56 145,38 126,50" fill="#2e5466" ${L}/>
+  <ellipse cx="100" cy="102" rx="36" ry="36" fill="#f7e1bf" ${L}/>
+  <path d="M100 66 L86 52 L114 52 Z" fill="#2e5466"/>
+  <line x1="72" y1="84" x2="88" y2="84" stroke="#2b2350" stroke-width="3" stroke-linecap="round"/>
+  <line x1="112" y1="84" x2="128" y2="84" stroke="#2b2350" stroke-width="3" stroke-linecap="round"/>
+  <path d="M94 96 Q100 102 106 96" fill="none" stroke="#2b2350" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="84,105 86,100 89,105" fill="#fff"/>
+  <polygon points="111,105 114,100 116,105" fill="#fff"/>
+</g>`,
+// 8: Mew
+`<g>
+  <path d="M140 125 C175 140 190 100 160 80" fill="none" stroke="#ffb7d5" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="100" cy="92" r="42" fill="#ffb7d5" ${L}/>
+  <polygon points="70,58 64,34 82,54" fill="#ffb7d5" ${L}/>
+  <polygon points="130,58 136,34 118,54" fill="#ffb7d5" ${L}/>
+  <ellipse cx="78" cy="88" rx="8" ry="13" fill="#46b2e6"/>
+  <circle cx="76" cy="83" r="3" fill="#fff"/>
+  <ellipse cx="122" cy="88" rx="8" ry="13" fill="#46b2e6"/>
+  <circle cx="120" cy="83" r="3" fill="#fff"/>
+  <path d="M95 102 Q100 108 105 102" fill="none" stroke="#2b2350" stroke-width="3" stroke-linecap="round"/>
+</g>`,
+// 9: Psyduck
+`<g>
+  <path d="M96 46 L94 28" stroke="#2b2350" stroke-width="4" stroke-linecap="round"/>
+  <path d="M100 46 L100 25" stroke="#2b2350" stroke-width="4" stroke-linecap="round"/>
+  <path d="M104 46 L106 28" stroke="#2b2350" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="100" cy="95" r="44" fill="#f8d042" ${L}/>
+  <ellipse cx="75" cy="86" rx="9" ry="10" fill="#fff" ${L}/>
+  <circle cx="75" cy="86" r="3" fill="#2b2350"/>
+  <ellipse cx="125" cy="86" rx="9" ry="10" fill="#fff" ${L}/>
+  <circle cx="125" cy="86" r="3" fill="#2b2350"/>
+  <path d="M80 102 C80 95 120 95 120 102 C120 115 80 115 80 102 Z" fill="#fad778" ${L}/>
+  <circle cx="95" cy="103" r="2" fill="#2b2350"/>
+  <circle cx="105" cy="103" r="2" fill="#2b2350"/>
+</g>`,
+// 10: Piplup
+`<g>
+  <circle cx="100" cy="95" r="45" fill="#4fa5df" ${L}/>
+  <path d="M60 85 C55 110 145 110 140 85 C140 65 60 65 60 85 Z" fill="#1b4d82" ${L}/>
+  <ellipse cx="80" cy="85" rx="14" ry="18" fill="#fff" ${L}/>
+  <ellipse cx="120" cy="85" rx="14" ry="18" fill="#fff" ${L}/>
+  <ellipse cx="80" cy="84" rx="6" ry="11" fill="#1b4d82"/>
+  <circle cx="78" cy="80" r="2.5" fill="#fff"/>
+  <ellipse cx="120" cy="84" rx="6" ry="11" fill="#1b4d82"/>
+  <circle cx="118" cy="80" r="2.5" fill="#fff"/>
+  <polygon points="94,92 106,92 100,105" fill="#f8b030" ${L}/>
+  <circle cx="82" cy="118" r="6" fill="#fff"/>
+  <circle cx="118" cy="118" r="6" fill="#fff"/>
+</g>`,
+// 11: Chikorita
+`<g>
+  <path d="M100 50 C80 10 120 -15 135 15 C140 30 115 40 100 50 Z" fill="#7ed957" ${L}/>
+  <circle cx="100" cy="95" r="42" fill="#c3f084" ${L}/>
+  <ellipse cx="74" cy="88" rx="8" ry="12" fill="#a42828"/>
+  <circle cx="72" cy="82" r="3" fill="#fff"/>
+  <ellipse cx="126" cy="88" rx="8" ry="12" fill="#a42828"/>
+  <circle cx="124" cy="82" r="3" fill="#fff"/>
+  <path d="M94 102 Q100 110 106 102" fill="none" stroke="#2b2350" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="68" cy="118" r="5" fill="#589e2c"/>
+  <circle cx="100" cy="124" r="5" fill="#589e2c"/>
+  <circle cx="132" cy="118" r="5" fill="#589e2c"/>
+</g>`,
+// 12: Cyndaquil
+`<g>
+  <path d="M50 85 C25 65 20 105 45 110" fill="none" stroke="#ff5c33" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="100" cy="95" r="44" fill="#ffeaa7" ${L}/>
+  <path d="M100 51 C60 51 65 95 100 95 C135 95 140 51 100 51 Z" fill="#2d5a6e" ${L}/>
+  <line x1="72" y1="84" x2="84" y2="84" stroke="#2b2350" stroke-width="3" stroke-linecap="round"/>
+  <line x1="116" y1="84" x2="128" y2="84" stroke="#2b2350" stroke-width="3" stroke-linecap="round"/>
+  <path d="M94 94 Q100 100 106 94" fill="none" stroke="#2b2350" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="70" cy="110" rx="4" ry="6" fill="#e27474"/>
+  <ellipse cx="130" cy="110" rx="4" ry="6" fill="#e27474"/>
+</g>`,
+// 13: Totodile
+`<g>
+  <polygon points="100,45 108,35 116,45" fill="#d62828" ${L}/>
+  <circle cx="100" cy="95" r="44" fill="#4da3d4" ${L}/>
+  <ellipse cx="76" cy="86" rx="9" ry="11" fill="#fff" ${L}/>
+  <circle cx="76" cy="86" r="3.5" fill="#2b2350"/>
+  <ellipse cx="124" cy="86" rx="9" ry="11" fill="#fff" ${L}/>
+  <circle cx="124" cy="86" r="3.5" fill="#2b2350"/>
+  <path d="M85 104 L115 104" stroke="#2b2350" stroke-width="4" stroke-linecap="round"/>
+  <polygon points="90,104 94,108 98,104" fill="#fff"/>
+  <polygon points="102,104 106,108 110,104" fill="#fff"/>
+  <ellipse cx="100" cy="118" rx="20" ry="12" fill="#ffe169" ${L}/>
+</g>`,
+// 14: Meowth
+`<g>
+  <path d="M100 22 L100 48" stroke="#2b2350" stroke-width="3"/>
+  <path d="M90 26 L100 48" stroke="#2b2350" stroke-width="3"/>
+  <path d="M110 26 L100 48" stroke="#2b2350" stroke-width="3"/>
+  <polygon points="65,55 45,30 75,45" fill="#f7e7c4" ${L}/>
+  <polygon points="135,55 155,30 125,45" fill="#f7e7c4" ${L}/>
+  <circle cx="100" cy="95" r="44" fill="#f7e7c4" ${L}/>
+  <ellipse cx="100" cy="50" rx="10" ry="15" fill="#ffd700" ${L}/>
+  <line x1="94" y1="50" x2="106" y2="50" stroke="#2b2350" stroke-width="2"/>
+  <ellipse cx="76" cy="86" rx="11" ry="14" fill="#fffbbf" ${L}/>
+  <ellipse cx="76" cy="86" rx="4" ry="10" fill="#2b2350"/>
+  <ellipse cx="124" cy="86" rx="11" ry="14" fill="#fffbbf" ${L}/>
+  <ellipse cx="124" cy="86" rx="4" ry="10" fill="#2b2350"/>
+  <path d="M92 102 Q100 110 108 102" fill="none" stroke="#2b2350" stroke-width="3" stroke-linecap="round"/>
+  <polygon points="97,102 103,102 100,105" fill="#2b2350"/>
+</g>`,
+// 15: Gengar
+`<g>
+  <circle cx="100" cy="95" r="46" fill="#58355e" ${L}/>
+  <polygon points="65,55 45,30 75,45" fill="#58355e" ${L}/>
+  <polygon points="135,55 155,30 125,45" fill="#58355e" ${L}/>
+  <polygon points="85,50 80,35 95,45" fill="#58355e" ${L}/>
+  <polygon points="115,50 120,35 105,45" fill="#58355e" ${L}/>
+  <polygon points="68,80 85,85 70,88" fill="#d62828" ${L}/>
+  <polygon points="132,80 115,85 130,88" fill="#d62828" ${L}/>
+  <circle cx="76" cy="83" r="3" fill="#fff"/>
+  <circle cx="124" cy="83" r="3" fill="#fff"/>
+  <path d="M72 102 C80 118 120 118 128 102 Z" fill="#fff" ${L}/>
+  <path d="M72 102 L128 102" stroke="#2b2350" stroke-width="3"/>
+</g>`,
+// 16: Dragonite
+`<g>
+  <path d="M85 45 Q75 15 88 25" fill="none" stroke="#fca33d" stroke-width="4" stroke-linecap="round"/>
+  <path d="M115 45 Q125 15 112 25" fill="none" stroke="#fca33d" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="100" cy="95" r="44" fill="#fca33d" ${L}/>
+  <ellipse cx="76" cy="86" rx="8" ry="11" fill="#2b2350"/>
+  <circle cx="74" cy="82" r="3" fill="#fff"/>
+  <ellipse cx="124" cy="86" rx="8" ry="11" fill="#2b2350"/>
+  <circle cx="122" cy="82" r="3" fill="#fff"/>
+  <path d="M92 104 Q100 112 108 104" fill="none" stroke="#2b2350" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="100" cy="120" rx="22" ry="14" fill="#fff3cd" ${L}/>
+</g>`,
+// 17: Lapras
+`<g>
+  <circle cx="100" cy="95" r="45" fill="#5fa2dd" ${L}/>
+  <path d="M100 52 L100 25 Q106 20 102 28" fill="#6985a3" stroke="#2b2350" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="76" cy="86" rx="8" ry="11" fill="#2b2350"/>
+  <circle cx="74" cy="82" r="3" fill="#fff"/>
+  <ellipse cx="124" cy="86" rx="8" ry="11" fill="#2b2350"/>
+  <circle cx="122" cy="82" r="3" fill="#fff"/>
+  <path d="M92 102 Q100 110 108 102" fill="none" stroke="#2b2350" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="100" cy="118" rx="25" ry="15" fill="#fcf6c8" ${L}/>
+</g>`,
+// 18: Lucario
+`<g>
+  <polygon points="65,50 50,20 78,45" fill="#2b5a84" ${L}/>
+  <polygon points="135,50 150,20 122,45" fill="#2b5a84" ${L}/>
+  <circle cx="100" cy="95" r="44" fill="#4084b4" ${L}/>
+  <path d="M70 82 L130 82 L100 115 Z" fill="#222"/>
+  <polygon points="76,82 85,86 80,92" fill="#d62828"/>
+  <polygon points="124,82 115,86 120,92" fill="#d62828"/>
+  <ellipse cx="100" cy="115" rx="18" ry="12" fill="#fdf0a6" ${L}/>
+</g>`,
+// 19: Sylveon
+`<g>
+  <ellipse cx="60" cy="40" rx="12" ry="34" transform="rotate(-25 60 40)" fill="#fff" ${L}/>
+  <ellipse cx="140" cy="40" rx="12" ry="34" transform="rotate(25 140 40)" fill="#fff" ${L}/>
+  <circle cx="100" cy="95" r="42" fill="#fff" ${L}/>
+  <path d="M60 70 Q45 80 50 65" fill="none" stroke="#ff8ca3" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="76" cy="88" rx="9" ry="12" fill="#46b2e6"/>
+  <circle cx="74" cy="84" r="3" fill="#fff"/>
+  <ellipse cx="124" cy="88" rx="9" ry="12" fill="#46b2e6"/>
+  <circle cx="122" cy="84" r="3" fill="#fff"/>
+  <path d="M94 102 Q100 108 106 102" fill="none" stroke="#2b2350" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="64" cy="110" rx="8" ry="5" fill="#ff8ca3"/>
+  <ellipse cx="136" cy="110" rx="8" ry="5" fill="#ff8ca3"/>
+</g>`
+];
+
+const back = pokemonSVGs[k];
+
+return `<svg viewBox="0 0 200 165" aria-hidden="true">
+<defs>
+  <radialGradient id="pkGrad${p.s}" cx=".35" cy=".28" r=".85">
+    <stop offset="0" stop-color="#fff"/>
+    <stop offset=".45" stop-color="${c}"/>
+    <stop offset="1" stop-color="${c}"/>
+  </radialGradient>
+</defs>
+<ellipse cx="100" cy="155" rx="62" ry="8" fill="#3b2d63" opacity=".18"/>
+${back}
+<g fill="#fff" stroke="#ffb400" stroke-width="2">
+  <circle cx="22" cy="36" r="6"/>
+  <circle cx="178" cy="48" r="5"/>
+  <circle cx="30" cy="142" r="4"/>
+  <circle cx="174" cy="140" r="6"/>
+</g>
+<path d="M82 30 l-3-22 12 9 9-16 9 16 12-9-3 22 z" fill="#ffd23f" stroke="#b7791f" stroke-width="2.5"/>
+<circle cx="100" cy="21" r="4" fill="#ff5c93"/>
+</svg>`
+}
+
+function draw(){
+list.textContent='';
+pets.forEach((p,i)=>{
+const d=document.createElement('div');d.className='card';d.style.background=`linear-gradient(${bgs[p.c%bgs.length]},#fff,${bgs[p.c%bgs.length]})`;
+d.innerHTML=art2(p)+'<input aria-label="Name"><label>★ TOTAL SCORE ★<input class="score" inputmode="numeric"></label><div class="pts">'+[['准时到',50],['交作业',100],['很积极',20],['答对啦',20],['领红包',30]].map(([t,n])=>`<button data-n="${n}"><span>${t}</span><span>+${n}</span></button>`).join('')+'</div><button class="del" aria-label="Delete">✖</button>';
+const [name,score]=d.querySelectorAll('input');
+name.value=p.n;score.value=p.v;
+name.onchange=()=>{const v=name.value;if(v===p.n)return;name.value=p.n;ask(`确定把名字改成「${v}」吗？`,()=>{p.n=v;name.value=v;save()})};
+score.oninput=()=>{p.v=score.value;save()};
+d.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{p.v=String((Number(score.value)||0)+Number(b.dataset.n));score.value=p.v;save()});
+d.querySelector('.del').onclick=()=>ask(`确定删除「${p.n||'这位同学'}」吗？`,()=>{gone={p,i};pets.splice(pets.indexOf(p),1);undo.hidden=false;save();draw()});
+d.style.outline=`5px solid ${colors[p.c%colors.length]}`;const row=document.createElement('div'),clr=document.createElement('button');row.className='namerow';clr.className='clr';clr.textContent='⌫';clr.setAttribute('aria-label','Delete name');
